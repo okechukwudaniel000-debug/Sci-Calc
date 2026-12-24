@@ -46,7 +46,7 @@ Public Class Form1
         Dim state As CalculatorState = CalculatorState.Load()
 
         Dim savedMode As AngleMode
-        If [Enum].TryParse(state.AngleMode, True, savedMode) Then
+        If [Enum].TryParse(state.AngleMode, True, savedMode) AndAlso [Enum].IsDefined(GetType(AngleMode), savedMode) Then
             currentAngleMode = savedMode
         Else
             currentAngleMode = AngleMode.Degrees
