@@ -128,7 +128,7 @@ Public Class Form1
         End If
 
         If txtResult.Text.Length > 0 AndAlso txtResult.Text <> "0" Then
-            Dim funcs() As String = {"log(", "ln(", "sqrt(", "sin(", "cos(", "tan(", "asin(", "acos(", "atan("}
+            Dim funcs() As String = {"asin(", "acos(", "atan(", "log(", "ln(", "sqrt(", "sin(", "cos(", "tan("}
             Dim matchedFunc As Boolean = False
             For Each f As String In funcs
                 If txtResult.Text.EndsWith(f, StringComparison.OrdinalIgnoreCase) Then
@@ -488,15 +488,17 @@ Public Class Form1
                     Dim pasted As String = Clipboard.GetText().Trim()
                     If Not String.IsNullOrEmpty(pasted) Then
                         ' Allow standard digits, math operators, constants, and function names
-                        Dim safeChars As String = "0123456789.+-*/^%eπ(), "
+                        Dim safeChars As String = "0123456789.+-*/^%!eπ(), "
                         Dim isClean As Boolean = pasted.All(Function(ch) safeChars.Contains(ch) OrElse Char.IsLetter(ch))
                         If isClean Then
-                            ' Also update txtExpression so the user sees the pasted formula
-                            txtExpression.Text = pasted
+                            ' Strip US thousands-grouping commas (e.g. 1,000 -> 1000) and convert remaining decimal commas (e.g. 3,14 or 0,125 -> 3.14 / 0.125)
+                            Dim normalizedPaste As String = System.Text.RegularExpressions.Regex.Replace(
+                                pasted, "(?<=\b[1-9]\d{0,2}(?:,\d{3})*),(?=\d{3}(?!\d))", "").Replace(",", ".")
                             If isResultDisplayed OrElse IsErrorState() OrElse txtResult.Text = "0" Then
-                                ResetDisplayForNewInput(pasted)
+                                txtExpression.Text = normalizedPaste
+                                ResetDisplayForNewInput(normalizedPaste)
                             Else
-                                txtResult.AppendText(pasted)
+                                txtResult.AppendText(normalizedPaste)
                             End If
                         End If
                     End If
@@ -705,17 +707,17 @@ Public Class Form1
 
         ' Top line: expression in gray
         Using exprFont As New Font("Segoe UI", 8.5F, FontStyle.Regular),
-              exprBrush As New SolidBrush(Color.FromArgb(120, 120, 120))
+              exprBrush As New SolidBrush(Color.FromArgb(120, 120, 120)),
+              sf As New StringFormat() With {.Alignment = StringAlignment.Far}
             Dim exprRect As New Rectangle(e.Bounds.Left + 8, e.Bounds.Top + 4, e.Bounds.Width - 16, 16)
-            Dim sf As New StringFormat() With {.Alignment = StringAlignment.Far}
             e.Graphics.DrawString(item.Expression & " =", exprFont, exprBrush, exprRect, sf)
         End Using
 
         ' Bottom line: result in bold black
         Using resFont As New Font("Segoe UI Semibold", 11.0F, FontStyle.Bold),
-              resBrush As New SolidBrush(If(isSelected, Color.FromArgb(0, 120, 215), Color.Black))
+              resBrush As New SolidBrush(If(isSelected, Color.FromArgb(0, 120, 215), Color.Black)),
+              sf As New StringFormat() With {.Alignment = StringAlignment.Far}
             Dim resRect As New Rectangle(e.Bounds.Left + 8, e.Bounds.Top + 20, e.Bounds.Width - 16, 22)
-            Dim sf As New StringFormat() With {.Alignment = StringAlignment.Far}
             e.Graphics.DrawString(item.Result, resFont, resBrush, resRect, sf)
         End Using
 

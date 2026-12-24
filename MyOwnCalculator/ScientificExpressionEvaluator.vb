@@ -1,5 +1,4 @@
 Imports System.Globalization
-Imports System.Text.RegularExpressions
 
 ''' <summary>
 ''' Specifies the angle mode for trigonometric functions.
@@ -76,12 +75,12 @@ Public Class ScientificExpressionEvaluator
     ''' Handles multiplication and division: * and /
     ''' </summary>
     Private Function ParseTerm() As Double
-        Dim result As Double = ParseFactor()
+        Dim result As Double = ParseUnary()
 
         While _currentChar = "*"c OrElse _currentChar = "/"c
             Dim op As Char = _currentChar
             Advance()
-            Dim factor As Double = ParseFactor()
+            Dim factor As Double = ParseUnary()
             If op = "*"c Then
                 result *= factor
             Else
@@ -96,14 +95,29 @@ Public Class ScientificExpressionEvaluator
     End Function
 
     ''' <summary>
-    ''' Handles exponentiation (right-associative): ^ and postfix factorial: ! or percentage: %
+    ''' Handles unary plus and minus: +x, -x (lower precedence than exponentiation, e.g., -2^2 = -4)
+    ''' </summary>
+    Private Function ParseUnary() As Double
+        If _currentChar = "+"c Then
+            Advance()
+            Return ParseUnary()
+        ElseIf _currentChar = "-"c Then
+            Advance()
+            Return -ParseUnary()
+        End If
+
+        Return ParseFactor()
+    End Function
+
+    ''' <summary>
+    ''' Handles exponentiation (right-associative): ^
     ''' </summary>
     Private Function ParseFactor() As Double
         Dim result As Double = ParsePostfix()
 
         If _currentChar = "^"c Then
             Advance()
-            Dim exponent As Double = ParseFactor() ' Right-associative
+            Dim exponent As Double = ParseUnary() ' Right-associative; allows negative exponents like 2^-3
 
             ' Catch division by zero through negative powers (e.g., 0^(-1))
             If result = 0.0 AndAlso exponent < 0 Then
@@ -128,7 +142,7 @@ Public Class ScientificExpressionEvaluator
     ''' Handles postfix operators like factorial (!) and percentage (%)
     ''' </summary>
     Private Function ParsePostfix() As Double
-        Dim result As Double = ParseUnary()
+        Dim result As Double = ParsePrimary()
 
         While _currentChar = "!"c OrElse _currentChar = "%"c
             If _currentChar = "!"c Then
@@ -154,21 +168,6 @@ Public Class ScientificExpressionEvaluator
             fact *= i
         Next
         Return fact
-    End Function
-
-    ''' <summary>
-    ''' Handles unary plus and minus: +x, -x
-    ''' </summary>
-    Private Function ParseUnary() As Double
-        If _currentChar = "+"c Then
-            Advance()
-            Return ParseUnary()
-        ElseIf _currentChar = "-"c Then
-            Advance()
-            Return -ParseUnary()
-        End If
-
-        Return ParsePrimary()
     End Function
 
     ''' <summary>
