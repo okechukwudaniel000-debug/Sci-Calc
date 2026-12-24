@@ -11,6 +11,7 @@
    ✓ MyOwnCalculator\Form1.Designer.vb     (22,319 bytes - 577 lines)
    ✓ MyOwnCalculator\MyOwnCalculator.vbproj
    ✓ MyOwnCalculator\ScientificExpressionEvaluator.vb
+   ✓ MyOwnCalculator.Tests\ScientificExpressionEvaluatorTests.vb
 
 🏗️  FORM LAYOUT:
    ╔────────────────────────────────────────────────────────────────╗
@@ -140,7 +141,7 @@
 
 🚀 TO RUN THE APPLICATION:
    1. Open: C:\Users\USER\Desktop\MyOwnCalculatorSolution1\
-   2. Double-click: MyOwnCalculator.sln (or open in Visual Studio)
+   2. Double-click: MyOwnCalculatorSolution1.slnx (or open in Visual Studio)
    3. Press: F5 to run, or navigate to bin\Debug\net10.0-windows\
    4. Execute: MyOwnCalculator.exe
 

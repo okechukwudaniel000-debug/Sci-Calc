@@ -2,6 +2,11 @@
 SCIENTIFIC CALCULATOR UPGRADE COMPLETE
 ===========================================
 
+NOTE (HISTORICAL SNAPSHOT):
+This file reflects an earlier upgrade stage (DataTable.Compute() / radians-only trig).
+For current architecture, features, keyboard shortcuts, and build/test commands,
+see README.md.
+
 PROJECT SUMMARY:
 Successfully upgraded a standard calculator into a fully-featured Scientific Calculator 
 using VB.NET Windows Forms with comprehensive error handling and clean code organization.
