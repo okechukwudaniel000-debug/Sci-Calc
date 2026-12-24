@@ -32,6 +32,54 @@ Public Class Form1
     ''' </summary>
     Private hasMemoryValue As Boolean = False
 
+    ''' <summary>
+    ''' Flag indicating whether inverse trigonometric mode (2nd / asin, acos, atan) is active.
+    ''' </summary>
+    Private isInverseMode As Boolean = False
+
+#Region "Event Handlers - Lifecycle & Persistence"
+
+    ''' <summary>
+    ''' Restores persisted angle mode and calculation history when the form opens.
+    ''' </summary>
+    Private Sub Form1_Load(sender As Object, e As EventArgs) Handles MyBase.Load
+        Dim state As CalculatorState = CalculatorState.Load()
+
+        Dim savedMode As AngleMode
+        If [Enum].TryParse(state.AngleMode, True, savedMode) Then
+            currentAngleMode = savedMode
+        Else
+            currentAngleMode = AngleMode.Degrees
+        End If
+        ApplyAngleModeUi()
+
+        lstHistory.Items.Clear()
+        For Each entry As CalculatorState.HistoryEntry In state.History
+            If entry IsNot Nothing AndAlso Not String.IsNullOrEmpty(entry.Expression) Then
+                lstHistory.Items.Add(New CalculationHistoryItem(entry.Expression, entry.Result))
+            End If
+        Next
+    End Sub
+
+    ''' <summary>
+    ''' Persists current angle mode and calculation history when the form closes.
+    ''' </summary>
+    Private Sub Form1_FormClosing(sender As Object, e As FormClosingEventArgs) Handles MyBase.FormClosing
+        Dim entries As New List(Of CalculatorState.HistoryEntry)()
+        For Each obj As Object In lstHistory.Items
+            Dim item As CalculationHistoryItem = TryCast(obj, CalculationHistoryItem)
+            If item IsNot Nothing Then
+                entries.Add(New CalculatorState.HistoryEntry() With {
+                    .Expression = item.Expression,
+                    .Result = item.Result
+                })
+            End If
+        Next
+        CalculatorState.Save(currentAngleMode, entries)
+    End Sub
+
+#End Region
+
 #Region "Event Handlers - Angle Mode"
 
     ''' <summary>
@@ -40,16 +88,46 @@ Public Class Form1
     Private Sub DegRadButton_Click(sender As Object, e As EventArgs) Handles btnDegRad.Click
         If currentAngleMode = AngleMode.Degrees Then
             currentAngleMode = AngleMode.Radians
+        Else
+            currentAngleMode = AngleMode.Degrees
+        End If
+        ApplyAngleModeUi()
+    End Sub
+
+    ''' <summary>
+    ''' Updates the angle mode indicator and button appearance to match currentAngleMode.
+    ''' </summary>
+    Private Sub ApplyAngleModeUi()
+        If currentAngleMode = AngleMode.Radians Then
             lblMode.Text = "RAD"
             btnDegRad.Text = "RAD"
             lblMode.ForeColor = Color.FromArgb(0, 180, 255)
             btnDegRad.ForeColor = Color.FromArgb(0, 180, 255)
         Else
-            currentAngleMode = AngleMode.Degrees
             lblMode.Text = "DEG"
             btnDegRad.Text = "DEG"
             lblMode.ForeColor = Color.FromArgb(255, 159, 10)
             btnDegRad.ForeColor = Color.FromArgb(255, 159, 10)
+        End If
+    End Sub
+
+    ''' <summary>
+    ''' Toggles inverse trigonometric mode (2nd: sin/cos/tan ↔ asin/acos/atan).
+    ''' </summary>
+    Private Sub InvButton_Click(sender As Object, e As EventArgs) Handles btnInv.Click
+        isInverseMode = Not isInverseMode
+        If isInverseMode Then
+            btnInv.BackColor = Color.FromArgb(230, 240, 255)
+            btnInv.ForeColor = Color.FromArgb(0, 120, 215)
+            btnSin.Text = "asin"
+            btnCos.Text = "acos"
+            btnTan.Text = "atan"
+        Else
+            btnInv.BackColor = Color.White
+            btnInv.ForeColor = Color.FromArgb(90, 90, 90)
+            btnSin.Text = "Sin"
+            btnCos.Text = "Cos"
+            btnTan.Text = "Tan"
         End If
     End Sub
 
@@ -231,15 +309,15 @@ Public Class Form1
 #Region "Event Handlers - Scientific Functions"
 
     Private Sub SinButton_Click(sender As Object, e As EventArgs) Handles btnSin.Click
-        AppendScientificFunction("sin(")
+        AppendScientificFunction(If(isInverseMode, "asin(", "sin("))
     End Sub
 
     Private Sub CosButton_Click(sender As Object, e As EventArgs) Handles btnCos.Click
-        AppendScientificFunction("cos(")
+        AppendScientificFunction(If(isInverseMode, "acos(", "cos("))
     End Sub
 
     Private Sub TanButton_Click(sender As Object, e As EventArgs) Handles btnTan.Click
-        AppendScientificFunction("tan(")
+        AppendScientificFunction(If(isInverseMode, "atan(", "tan("))
     End Sub
 
     Private Sub SqrtButton_Click(sender As Object, e As EventArgs) Handles btnSqrt.Click
@@ -507,6 +585,10 @@ Public Class Form1
 
             Case Keys.Control Or Keys.D
                 btnDegRad.PerformClick()
+                Return True
+
+            Case Keys.Control Or Keys.I
+                btnInv.PerformClick()
                 Return True
 
             Case Keys.Control Or Keys.H

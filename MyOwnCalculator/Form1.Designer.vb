@@ -20,6 +20,7 @@ Partial Class Form1
         pnlDisplay = New Panel()
         btnHistory = New Button()
         lblMode = New Label()
+        btnInv = New Button()
         txtExpression = New TextBox()
         txtResult = New TextBox()
         pnlMemory = New FlowLayoutPanel()
@@ -84,6 +85,7 @@ Partial Class Form1
         pnlDisplay.BackColor = Color.White
         pnlDisplay.Controls.Add(btnHistory)
         pnlDisplay.Controls.Add(lblMode)
+        pnlDisplay.Controls.Add(btnInv)
         pnlDisplay.Controls.Add(txtExpression)
         pnlDisplay.Controls.Add(txtResult)
         pnlDisplay.Controls.Add(pnlMemory)
@@ -122,6 +124,22 @@ Partial Class Form1
         lblMode.TabIndex = 0
         lblMode.Text = "DEG"
         ' 
+        ' btnInv
+        ' 
+        btnInv.BackColor = Color.White
+        btnInv.Cursor = Cursors.Hand
+        btnInv.FlatAppearance.BorderColor = Color.FromArgb(CByte(200), CByte(200), CByte(200))
+        btnInv.FlatStyle = FlatStyle.Flat
+        btnInv.Font = New Font("Segoe UI Semibold", 8.5F, FontStyle.Bold)
+        btnInv.ForeColor = Color.FromArgb(CByte(90), CByte(90), CByte(90))
+        btnInv.Location = New Point(56, 5)
+        btnInv.Margin = New Padding(0)
+        btnInv.Name = "btnInv"
+        btnInv.Size = New Size(48, 24)
+        btnInv.TabIndex = 5
+        btnInv.Text = "2nd"
+        btnInv.UseVisualStyleBackColor = False
+        ' 
         ' txtExpression
         ' 
         txtExpression.Anchor = AnchorStyles.Top Or AnchorStyles.Left Or AnchorStyles.Right
@@ -129,11 +147,11 @@ Partial Class Form1
         txtExpression.BorderStyle = BorderStyle.None
         txtExpression.Font = New Font("Segoe UI Semibold", 10.8F, FontStyle.Bold, GraphicsUnit.Point, CByte(0))
         txtExpression.ForeColor = Color.FromArgb(CByte(120), CByte(120), CByte(120))
-        txtExpression.Location = New Point(58, 8)
+        txtExpression.Location = New Point(110, 8)
         txtExpression.Multiline = True
         txtExpression.Name = "txtExpression"
         txtExpression.ReadOnly = True
-        txtExpression.Size = New Size(760, 40)
+        txtExpression.Size = New Size(708, 40)
         txtExpression.TabIndex = 1
         txtExpression.TextAlign = HorizontalAlignment.Right
         ' 
@@ -996,6 +1014,7 @@ Partial Class Form1
 
     Friend WithEvents pnlDisplay As Panel
     Friend WithEvents lblMode As Label
+    Friend WithEvents btnInv As Button
     Friend WithEvents btnHistory As Button
     Friend WithEvents txtExpression As TextBox
     Friend WithEvents txtResult As TextBox
